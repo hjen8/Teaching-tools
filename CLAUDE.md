@@ -52,3 +52,4 @@
 - **Windows 主控台編碼**：排程 shell _print 含 ✅ 等 emoji 時會遭 cp950 `UnicodeEncodeError`（16:25 通報 12/25 failed）；腳本须設 `PYTHONIOENCODING=utf-8` 或避免 emoji 輸出。
 - **收尾波防重複派工**：AGI 改歸書單（3 本掃瞄版轉 M1）後，23:00 備料排程的「依額度自動選書」可能與 DB 既有 pending 重疊；23:50 開工又依赖 `m1_dispatch_<wave>.json`＋`m1_go_message_<wave>_draft.md`，交接時要核對書單與草稿產出。
 - **手動收信仍須一發實測**：AGI 信箱輪詢 paused 期間，收信後仍以 DB／信號檔實測核對，任何變動必寫 `ops/OPC_A_*`＋`sent_to_agi` 去重＋更新 `updated_by/last_checked_at`。
+- **開機自啟拆除要留備份**：移除 `Startup\OpenCode.lnk` 前先備份到 archive 並記 SHA256；有些「開機就執行」其实是 OpenCode 自啟讓 automation 復活，须同時核 Run 鍵、排程 Feeder Keeper 與 V daemon，避免誤以為已全清。
