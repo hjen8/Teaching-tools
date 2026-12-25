@@ -46,3 +46,9 @@
 - **HTML 報表格式**：左右對照（左舊右新），移除 Shape/ID、純數字投影片編號等內部資訊
 - **文字檔輸出**：用 Python 的 `open(path, 'w', encoding='utf-8')` 寫入，不用 PowerShell `>` redirect（會變 UTF-16 LE 亂碼）
 - **檔案命名**：對照表統一命名為「修改前後對照表.html」
+
+## 本日教訓（2026-12-25）
+- **交機先停排程**：V 停用交機 MOV（`pdf-daemon inactive & disabled`）時，須第一時間暫停所有 V 相關排程（四班巡檢、輕巡、16:05 守衛 v2、16:25 通報、補波、收割），避免 inactive 誤判或自動重啟干擾接手專案；用 `paused` 保留、不急著刪除。
+- **Windows 主控台編碼**：排程 shell _print 含 ✅ 等 emoji 時會遭 cp950 `UnicodeEncodeError`（16:25 通報 12/25 failed）；腳本须設 `PYTHONIOENCODING=utf-8` 或避免 emoji 輸出。
+- **收尾波防重複派工**：AGI 改歸書單（3 本掃瞄版轉 M1）後，23:00 備料排程的「依額度自動選書」可能與 DB 既有 pending 重疊；23:50 開工又依赖 `m1_dispatch_<wave>.json`＋`m1_go_message_<wave>_draft.md`，交接時要核對書單與草稿產出。
+- **手動收信仍須一發實測**：AGI 信箱輪詢 paused 期間，收信後仍以 DB／信號檔實測核對，任何變動必寫 `ops/OPC_A_*`＋`sent_to_agi` 去重＋更新 `updated_by/last_checked_at`。
