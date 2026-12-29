@@ -53,3 +53,8 @@
 - **收尾波防重複派工**：AGI 改歸書單（3 本掃瞄版轉 M1）後，23:00 備料排程的「依額度自動選書」可能與 DB 既有 pending 重疊；23:50 開工又依赖 `m1_dispatch_<wave>.json`＋`m1_go_message_<wave>_draft.md`，交接時要核對書單與草稿產出。
 - **手動收信仍須一發實測**：AGI 信箱輪詢 paused 期間，收信後仍以 DB／信號檔實測核對，任何變動必寫 `ops/OPC_A_*`＋`sent_to_agi` 去重＋更新 `updated_by/last_checked_at`。
 - **開機自啟拆除要留備份**：移除 `Startup\OpenCode.lnk` 前先備份到 archive 並記 SHA256；有些「開機就執行」其实是 OpenCode 自啟讓 automation 復活，须同時核 Run 鍵、排程 Feeder Keeper 與 V daemon，避免誤以為已全清。
+
+## 本日教訓（2026-12-29）
+- **排程重複建立會洗版**：建立 M1看顧 等排程前必先 `automation.list` 檢查同名/同功能 active 項目；昨夜並存兩個 10 分鐘 M1看顧 v2，產生 13+ 筆佇列訊息在恢復會話時一次湧入。專案收尾第一步就是把殘留 active watcher 全部 `pause` 並確認 `active=0`。
+- **PDF 點陣化＋ASCII85Decode 是膨脹元兇**：M1/V 舊引擎曾膨脹 15.6～107x；改用 PyMuPDF `show_pdf_page` 引用原生向量 Form XObject＋`TextWriter`＋`subset_fonts()`＋`save(deflate=True, garbage=3)`，成品僅 1.03–2.06x（尾波 6 本 1.19x、`ASCII85Decode=0`）。歷史膨脹檔可用 `ops/pdf_slim_bilingual.py` 三級瘦身（1,194 本實省 73.97 GiB）。
+- **Dropbox 額度與備份卷分離**：Dropbox 可用常僅約 3 GB，派工原稿/成品放 Dropbox 週轉、備份大包留 M1/M2 本機並用「備份文件總表＋逐檔 .sha256 清單」索引取回；備份卷上限統一 ≤1,000,000,000 bytes。
